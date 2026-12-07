@@ -1,0 +1,54 @@
+const fs=require('fs'),ts=require('typescript'),vm=require('vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('src/components/MarkdownView.tsx','utf8');
+const start=source.indexOf('function renderMarkdownBlocks('),end=source.indexOf('function renderInlineFormatting(',start);
+const code=ts.transpileModule(source.slice(start,end),{compilerOptions:{jsx:ts.JsxEmit.React,target:ts.ScriptTarget.ES2022}}).outputText;
+const ctx=vm.createContext({React:{createElement:(...args)=>args},FormattedTable:()=>null,renderInlineFormatting:x=>x,isTableSeparator:x=>/^\s*\|?[ :|-]+\|\s*$/.test(x),splitTableRow:x=>x.split('|').filter(Boolean),parseAlignment:()=>null});
+vm.runInContext(code,ctx,{timeout:1000});
+for(const input of ['#','##sin espacio','>','>sin espacio','| A | B |\n| --- | --- |','Texto\n#\nFin','## Título\n- uno\n- dos','| A | B |\n| --- | --- |\n| 1 | 2 |']){ctx.input=input;assert.ok(vm.runInContext('renderMarkdownBlocks(input,"test").length',ctx,{timeout:1000})>0);console.log('OK',JSON.stringify(input));}
+ctx.state={next:1,continuing:false};
+assert.equal(vm.runInContext('renderMarkdownBlocks("1. Primero","a",state)[0][1].start',ctx),1);
+assert.equal(vm.runInContext('renderMarkdownBlocks("1. Segundo","b",state)[0][1].start',ctx),2);
+assert.equal(vm.runInContext('renderMarkdownBlocks("7. Séptimo","c",state)[0][1].start',ctx),7);
+console.log('OK numeración entre bloques');
+const smart=ts.transpileModule(fs.readFileSync('src/utils/smartTables.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const dataCtx={exports:{}};vm.runInNewContext(smart,dataCtx);
+const {parseCsv,parseJsonTable}=dataCtx.exports;
+assert.equal(JSON.stringify(parseCsv('"A","B"\n"x,y","a""b"')),'[["A","B"],["x,y","a\\"b"]]');
+assert.equal(parseCsv('a,b\nc'),null);
+assert.equal(JSON.stringify(parseJsonTable('[{"a":1},{"b":2}]')),'[["a","b"],["1",""],["","2"]]');
+console.log('OK CSV y JSON');
+const blocksCode=ts.transpileModule(fs.readFileSync('src/utils/responseBlocks.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const blockCtx={exports:{},require:()=>dataCtx.exports};vm.runInNewContext(blocksCode,blockCtx);
+const {splitResponse,classifyBlock}=blockCtx.exports;
+const fixture=['1. Tabla','```markdown','| A | B |','| --- | --- |','| 1 | 2 |','```','2. CSV','```csv','Producto,Cantidad','A,2','```','3. JSON','```json','[{"a":1,"b":2}]','```','4. Mermaid','```mermaid','graph TD',' A[Inicio] --> B[Fin]','```','5. Python','```python','print(55)','```'].join('\r\n');
+const detected=splitResponse(fixture).filter(b=>b.kind==='code').map(b=>classifyBlock(b.language,b.content).kind);
+assert.equal(JSON.stringify(detected),JSON.stringify(['markdown','table','table','mermaid','code']));
+assert.equal(splitResponse('```csv\na,b')[0].kind,'text');
+assert.equal(splitResponse('  ~~~ {.mermaid}\ngraph TD\n A-->B\n  ~~~')[0].language,'mermaid');
+assert.equal(classifyBlock('json','[{bad}]').kind,'code');
+console.log('OK respuesta completa CRLF, formatos, alias y bloque incompleto');
+for(const f of ['src/components/MarkdownView.tsx','src/components/MermaidView.tsx','src/components/Navbar.tsx','src/utils/responseBlocks.ts']){const r=ts.transpileModule(fs.readFileSync(f,'utf8'),{reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.React,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}});assert.equal(r.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,f);}
+console.log('OK transpilación sintáctica');
+assert.equal(JSON.stringify(parseJsonTable('{"productos":[{"nombre":"A","precio":5}]}')),'[["nombre","precio"],["A","5"]]');
+assert.equal(JSON.stringify(parseJsonTable('{"data":{"items":[{"a":null,"b":{"x":1}}]}}')),'[["a","b"],["null","{\\"x\\":1}"]]');
+assert.equal(parseJsonTable('{"a":[{"x":1}],"b":[{"x":2}]}'),null);
+assert.equal(parseJsonTable('{"productos":[{"a":1},]}'),null);
+assert.equal(classifyBlock('json','{"productos":[{"a":1}]}').kind,'table');
+assert.equal(classifyBlock('code','{"productos":[{"a":1}]}').kind,'table');
+console.log('OK JSON anidado, ambiguo e inválido');
+const {normalizeMath,flowDirection,orientFlow}=blockCtx.exports;
+for(const lang of ['latex','math','tex','katex']){
+ const formula=String.raw`\frac{-b\pm\sqrt{b^2-4ac}}{2a}`;
+ assert.equal(classifyBlock(lang,formula).kind,'math');
+ assert.equal(classifyBlock(lang,'$$'+formula+'$$').formula,formula);
+ assert.equal(normalizeMath('\\['+formula+'\\]'),formula);
+}
+const matrix=String.raw`\begin{bmatrix}a&b\\c&d\end{bmatrix}`;
+assert.equal(classifyBlock('latex',matrix).formula,matrix);
+assert.equal(classifyBlock('python','print(55)').kind,'code');
+assert.equal(flowDirection('graph LR\n A-->B'),'LR');
+assert.equal(orientFlow('graph TD\n A-->B','LR'),'graph LR\n A-->B');
+assert.equal(orientFlow('sequenceDiagram\n A->>B: Hola','LR'),'sequenceDiagram\n A->>B: Hola');
+assert.equal(orientFlow('graph TD\n A[TD]-->B','invalid'),'graph TD\n A[TD]-->B');
+assert.ok(source.includes("result.kind === 'math'"));
+console.log('OK LaTeX encapsulado, delimitadores, matriz y orientación Mermaid');

@@ -1,0 +1,6 @@
+{
+  "name": "OmniMatrix AI Hub",
+  "description": "Plataforma unificada para 21 modelos de IA en Ring, chat con handoff, skills especializadas y flujos de trabajo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

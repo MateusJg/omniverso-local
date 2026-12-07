@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';import {auditTable,chartRows,numericCell} from '../verification.mjs';
+assert.deepEqual(chartRows('Categoria,Cantidad\nHardware,120'),[['Hardware',120]]);assert.throws(()=>chartRows('Hardware,'));assert.equal(numericCell('1200'),1200);assert.equal(numericCell('0012'),'0012');assert.equal(numericCell('=1+1'),'=1+1');
+const h=['Producto','Cantidad','Precio unitario','Subtotal'];const rows=[['Laptop','2','1200','2400'],['Smartphone','5','800','4000'],['Tablet','3','500','1500'],['Monitor','1','700','700'],['Teclado','4','300','1200'],['Total','','','8800']];assert.equal(auditTable(h,rows).length,2);rows[5]=['Total','15','','9800'];assert.deepEqual(auditTable(h,rows),[]);console.log('Verificación V3.2: OK');
+assert.equal(auditTable(h,[...rows.slice(0,5),['**Total**','','','**9600**']]).length,2);
+import {correctTable} from '../verification.mjs';
+import {cleanAssistantContext} from '../context.mjs';
+const bad=[...rows.slice(0,5),['**Total**','','','**9200**']];const fixed=correctTable(h,bad);assert.equal(fixed.changes.length,2);assert.equal(fixed.rows[5][3],'9800');assert.equal(fixed.rows[5][1],'15');assert.equal(bad[5][3],'**9200**');assert.equal(correctTable(h,[['A','x','2','4'],bad[5]]),null);assert.equal(cleanAssistantContext('> Motor real: Ollama\n\n[Respuesta previa generada por glm4]:\n> Motor real: Ollama\n\nHola'),'Hola');assert.equal(cleanAssistantContext('```\n> Motor real: ejemplo\n```'),'```\n> Motor real: ejemplo\n```');console.log('V3.2.3: OK');
