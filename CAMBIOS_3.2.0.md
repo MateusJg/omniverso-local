@@ -1,4 +1,0 @@
-# OmniVerso 3.2.0
-Base: 3.1.1. En chat, `Calcula 2400+4000+1500+700+1200` y `SymPy: integrate(x**2,(x,0,2))` se encaminan al motor local sin inferencia. Las demás preguntas siguen usando Ollama. Las tablas comerciales con encabezados Cantidad, Precio unitario y Subtotal muestran discrepancias sin alterar el original. Python y SQL requieren confirmación manual; SQL es temporal. Las gráficas admiten encabezados comunes. XLSX convierte cadenas numéricas simples a celdas numéricas (preserva ceros iniciales). No implica verificación general de respuestas ni aislamiento completo. No se implementó importación XLSX, historial de herramientas ni tool calling nativo de Ollama.
-
-Instalación: Preparar.cmd, PrepararHerramientas.cmd, Iniciar.cmd. Conservar copia de data y .env. Pruebas: npm test y pruebas Python. Validar en Windows el chat normal y streaming, exportación Excel, tablas y herramientas. No ejecutar código no confiable.

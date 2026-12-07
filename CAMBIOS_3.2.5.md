@@ -1,2 +1,0 @@
-# V3.2.5
-Procedencia separada del contenido en chat normal y streaming; registro SQLite de resultados y rechazos del motor local; instrucciones comunes a Ollama; comparación numérica/literal; consulta y borrado del registro; pruebas de procedencia y documentación. Base V3.2.4 sin reemplazar los motores existentes. RAG aún no implementado. Pruebas npm test y 11 pruebas Python superadas en Linux; compilación no realizada (Vite no instalado en el entorno de revisión). Pendiente validación Windows/Ollama.
