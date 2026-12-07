@@ -5,7 +5,7 @@ py -3 -m venv .venv
 if errorlevel 1 goto fail
 .venv\Scripts\python.exe -m pip install -r tools\requirements.txt
 if errorlevel 1 goto fail
-.venv\Scripts\python.exe -m unittest discover -s tools -p test_local_tools.py
+.venv\Scripts\python.exe -m unittest discover -s tools -p test_*.py
 if errorlevel 1 goto fail
 echo Herramientas listas. Reinicie OmniVerso.
 pause

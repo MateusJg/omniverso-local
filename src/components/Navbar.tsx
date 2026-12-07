@@ -13,7 +13,7 @@ import {
   Scale
 } from 'lucide-react';
 
-export type ActiveTab = 'chat' | 'arena' | 'consensus' | 'skills' | 'workflows' | 'catalog' | 'tools' | 'rag';
+export type ActiveTab = 'chat' | 'arena' | 'consensus' | 'skills' | 'workflows' | 'catalog' | 'tools' | 'rag' | 'documents';
 
 interface NavbarProps {
   activeTab: ActiveTab;
@@ -43,6 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'skills', label: 'Skills', icon: Zap, badge: activeSkillName },
     { id: 'workflows', label: 'Flujos', icon: Workflow },
     { id: 'rag', label: 'Biblioteca', icon: BookOpen },
+    { id: 'documents', label: 'Documentos', icon: FileDown },
     { id: 'tools', label: 'Herramientas', icon: Zap },
     { id: 'catalog', label: 'Matrix', icon: LayoutGrid },
   ];
@@ -60,7 +61,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               OmniVerso
             </span>
             <p className="text-[11px] text-slate-400 block font-medium">
-              Multimodelos · V3.3.0
+              Multimodelos · V3.4.1
             </p>
           </div>
         </div>

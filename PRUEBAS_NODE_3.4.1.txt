@@ -1,0 +1,24 @@
+
+> omniverso-local@3.4.1 test
+> node tests/markdown-regression.cjs && node tests/verification.mjs && node tests/provenance.mjs && node tests/rag.mjs
+
+OK "#"
+OK "##sin espacio"
+OK ">"
+OK ">sin espacio"
+OK "| A | B |\n| --- | --- |"
+OK "Texto\n#\nFin"
+OK "## Título\n- uno\n- dos"
+OK "| A | B |\n| --- | --- |\n| 1 | 2 |"
+OK numeración entre bloques
+OK CSV y JSON
+OK respuesta completa CRLF, formatos, alias y bloque incompleto
+OK transpilación sintáctica
+OK JSON anidado, ambiguo e inválido
+OK LaTeX encapsulado, delimitadores, matriz y orientación Mermaid
+Verificación V3.2: OK
+V3.2.3: OK
+(node:1204) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Procedencia, registro y comparación: OK
+RAG: 6 pruebas unitarias correctas

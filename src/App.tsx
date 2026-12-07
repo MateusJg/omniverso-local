@@ -1,3 +1,4 @@
+import {DocumentStudio} from './components/DocumentStudio';
 import {RagLibrary} from './components/RagLibrary';
 import {LocalTools} from './components/LocalTools';
 import React, { useState, useEffect, useRef } from 'react';
@@ -27,6 +28,7 @@ const STORAGE_KEY_MESSAGES = 'omnimatrix_chat_messages_v1';
 const STORAGE_KEY_ACTIVE_MODEL = 'omnimatrix_active_model_v1';
 
 export default function App() {
+  const [ragExport,setRagExport]=useState<string|null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('chat');
   const [activeModelId, setActiveModelId] = useState<string>(AI_MODELS.find(m=>m.id==='glm4:latest')?.id || AI_MODELS[0]?.id || '');
   const abortRef=useRef<AbortController|null>(null);
@@ -452,7 +454,7 @@ export default function App() {
       {/* Top Navigation */}
       <Navbar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={tab=>{setRagExport(null);setActiveTab(tab)}}
         selectedExportCount={selectedExportCount}
         onOpenExportModal={() => setIsExportModalOpen(true)}
         savedPromptsCount={savedPrompts.length}
@@ -469,7 +471,8 @@ export default function App() {
       {/* Main View Area */}
       <main className="flex-1 flex flex-col overflow-hidden">
         {activeTab === 'tools' && <LocalTools/>}
-        {activeTab === 'rag' && <RagLibrary/>}
+        {activeTab === 'rag' && <RagLibrary onExport={text=>{setRagExport(text);setActiveTab('documents')}}/>}
+        {activeTab === 'documents' && <DocumentStudio initial={ragExport??messages.filter(m=>m.role==='assistant'&&m.selectedForExport).map(m=>m.content).join('\n\n')}/>}
         {activeTab === 'chat' && (
           <UnifiedChat
             topControls={<> <LocalSettings onSave={(model,mode)=>{handleSetActiveModelId(model);setGenerationMode(mode);}} />

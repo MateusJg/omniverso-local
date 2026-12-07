@@ -1,3 +1,4 @@
+import {registerDocumentExport} from './documentExport';
 import {registerRag} from './rag.mjs';
 import {createAudit,provenance,toolInstruction} from './provenance.mjs';
 import {cleanAssistantContext} from './context.mjs';
@@ -53,6 +54,7 @@ db.exec('CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT 
 const audit=createAudit(db);
 registerLocalTools(app,__dirname,audit);
 registerRag(app,db,__dirname,base);
+registerDocumentExport(app,__dirname);
 app.get('/api/execution-audit',(_req,res)=>res.json({entries:audit.list()}));
 app.delete('/api/execution-audit',(_req,res)=>{audit.clear();res.json({ok:true});});
 const read = (key:string) => { const row = db.prepare('SELECT value FROM state WHERE key=?').get(key); return row ? JSON.parse(String(row.value)) : null; };
